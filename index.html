@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="بيت التحفيظ">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>بيت التحفيظ - الشيخ عبد الله</title>
+<style>
+:root{--p:#0f172a;--a:#10b981;--g:#f59e0b;--d:#ef4444;--bg:#f8fafc;--t:#1e293b;--mut:#64748b;--b:#e2e8f0}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}body{margin:0;background:var(--bg);color:var(--t);padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{background:var(--p);color:white;text-align:center;padding:24px 16px calc(20px + env(safe-area-inset-top));border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:1.4rem}header p{margin:6px 0;font-size:.85rem;opacity:.8}
+.page{display:none;padding:16px;max-width:800px;margin:auto}.page.active{display:block}
+.card,.stat{background:white;border:1px solid var(--b);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #00000008}
+h3{color:var(--p);margin:0 0 14px;font-size:1.05rem}
+input,select{display:block;width:100%;padding:13px;margin:0 0 10px;border:2px solid var(--b);border-radius:11px;background:var(--bg);font-size:16px}
+button{font-family:inherit;cursor:pointer}.btn{width:100%;padding:13px;border:0;border-radius:11px;background:var(--p);color:white;font-weight:700;font-size:15px;margin:4px 0}.green{background:var(--a)}.blue{background:#3b82f6}.wa{background:#25d366}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{text-align:center;margin:0}.num{font-size:1.7rem;font-weight:800;color:var(--p)}.muted{font-size:.8rem;color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-radius:11px;padding:12px;margin:8px 0}.row>div:first-child{min-width:0;overflow-wrap:anywhere}.smallbtn{border:1px solid var(--b);background:white;border-radius:9px;padding:8px;font-weight:700}.present{color:#059669}.absent,.delete{color:var(--d)}.active{filter:brightness(.9);outline:2px solid var(--a)}
+nav{position:fixed;z-index:5;bottom:0;left:0;right:0;display:flex;background:white;padding:8px 3px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #0001;border-radius:18px 18px 0 0}
+nav button{flex:1;border:0;background:none;color:var(--mut);font-size:11px;font-weight:700;padding:5px 1px}nav button b{display:block;font-size:20px}nav button.active{color:var(--p)}
+.badge{border-radius:20px;padding:5px 9px;font-size:12px;font-weight:700;background:#ecfdf5;color:#059669}.bad{background:#fef2f2;color:#dc2626}
+.date{background:var(--p);color:white;border-radius:11px;padding:14px;text-align:center;margin-bottom:12px}
+details{background:white;border:1px solid var(--b);border-radius:13px;margin:10px 0;padding:12px}summary{font-weight:700;color:var(--p);cursor:pointer}.empty{text-align:center;color:var(--mut);padding:20px}
+</style></head><body>
+<header><h1>🏛️ بيت التحفيظ</h1><p>تحت إدارة الشيخ عبد الله</p><span id="net">📲 يعمل دون إنترنت بعد التحميل الأول</span></header>
+<section id="home" class="page active">
+<div class="grid"><div class="stat"><div class="num" id="nStudents">0</div><div>👨‍🎓 طالب</div></div><div class="stat"><div class="num" id="nPresent">0</div><div>✅ حضور اليوم</div></div><div class="stat"><div class="num" id="nPaid">0</div><div>✅ دفعوا</div></div><div class="stat"><div class="num" id="nLate">0</div><div>⚠️ متأخرين</div></div></div>
+<div class="card"><h3>💰 الملخص المالي</h3><p>المحصل: <b id="collected">0</b> ج</p><p>المتأخرات: <b id="pending">0</b> ج</p></div></section>
+<section id="students" class="page"><div class="card"><h3>➕ إضافة طالب</h3><input id="name" placeholder="اسم الطالب"><input id="phone" type="tel" placeholder="رقم الهاتف"><input id="fee" type="number" value="100" placeholder="الاشتراك (جنيه)"><button class="btn green" onclick="addStudent()">إضافة</button></div><div class="card"><h3>👨‍🎓 الطلاب</h3><div id="studentsList"></div></div></section>
+<section id="attendance" class="page"><div class="date" id="date"></div><div class="card"><h3>📝 تسجيل حضور اليوم</h3><div id="todayList"></div></div><h3>🗓️ سجل الأيام السابقة</h3><div id="attArchive"></div></section>
+<section id="hifz" class="page"><div class="card"><h3>📖 تسجيل حفظ</h3><select id="hStudent"></select><input id="hContent" placeholder="المحتوى"><button class="btn green" onclick="saveHifz()">💾 حفظ</button></div><div class="card"><h3>📋 آخر التسجيلات</h3><div id="hList"></div></div></section>
+<section id="payments" class="page"><h3>💰 اشتراكات الشهور</h3><div id="payArchive"></div></section>
+<section id="reports" class="page"><div class="card"><h3>📊 الإحصائيات</h3><p>الطلاب: <b id="rStudents">0</b></p><p>الحفظ: <b id="rHifz">0</b></p><p>الدفعات: <b id="rPay">0</b></p></div><div class="card"><h3>⚠️ متأخرين الشهر</h3><div id="lateList"></div><button class="btn wa" onclick="remindAll()">📱 تذكير عبر واتساب</button></div><div class="card"><h3>💾 النسخ الاحتياطي</h3><button class="btn blue" onclick="backup()">⬇️ تصدير نسخة</button><input id="restoreFile" type="file" accept=".json,application/json" onchange="restore(event)"></div></section>
+<nav><button class="active" onclick="page('home',this)"><b>🏠</b>الرئيسية</button><button onclick="page('students',this)"><b>👨‍🎓</b>الطلاب</button><button onclick="page('attendance',this)"><b>📅</b>الحضور</button><button onclick="page('hifz',this)"><b>📖</b>الحفظ</button><button onclick="page('payments',this)"><b>💰</b>الاشتراكات</button><button onclick="page('reports',this)"><b>📊</b>التقارير</button></nav>
+<script>
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}};
+let students=load('students'),hifzLog=load('hifzLog'),payments=load('payments'),attendanceLog=load('attendanceLog');
+const dateKey=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=dateKey(),month=today.slice(0,7);
+const save=()=>{[['students',students],['hifzLog',hifzLog],['payments',payments],['attendanceLog',attendanceLog]].forEach(([k,v])=>localStorage.setItem(k,JSON.stringify(v)))};
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function page(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()}
+function addStudent(){let n=name.value.trim();if(!n)return alert('أدخل الاسم');students.push({id:Date.now(),name:n,phone:phone.value.trim(),fee:Number(fee.value)||100});name.value='';phone.value='';save();render();alert('تمت الإضافة')}
+function delStudent(id){if(!confirm('حذف الطالب؟'))return;students=students.filter(s=>s.id!==id);attendanceLog=attendanceLog.filter(a=>a.studentId!==id);save();render()}
+function mark(id,status){let a=attendanceLog.find(x=>x.studentId===id&&x.date===today);if(a)a.status=status;else attendanceLog.push({studentId:id,date:today,status});save();render()}
+function saveHifz(){let id=hStudent.value,c=hContent.value.trim(),s=students.find(x=>x.id==id);if(!s||!c)return alert('أكمل البيانات');hifzLog.unshift({studentId:id,studentName:s.name,content:c,date:today});hContent.value='';save();render();alert('تم الحفظ')}
+function paid(id,m){return payments.filter(p=>p.studentId==id&&p.month===m).reduce((a,p)=>a+Number(p.amount||0),0)}
+function pay(id,m){let s=students.find(x=>x.id==id);if(s&&confirm(`دفع ${s.fee} ج للطالب ${s.name}؟`)){payments.unshift({studentId:id,studentName:s.name,amount:s.fee,month:m,date:today});save();render()}}
+function backup(){let blob=new Blob([JSON.stringify({students,hifzLog,payments,attendanceLog},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='bayt-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!confirm('استبدال البيانات الحالية؟'))return;students=d.students||[];hifzLog=d.hifzLog||[];payments=d.payments||[];attendanceLog=d.attendanceLog||[];save();render();alert('تم الاستيراد')}catch{alert('ملف غير صالح')}e.target.value=''};r.readAsText(f)}
+function remindAll(){let late=students.filter(s=>paid(s.id,month)<s.fee&&s.phone);if(!late.length)return alert('لا يوجد متأخرون');late.forEach(s=>{let p=s.phone.replace(/\D/g,'');if(p.startsWith('0'))p='20'+p.slice(1);let msg=encodeURIComponent(`تذكير باشتراك ${s.name}. المطلوب: ${s.fee} ج.`);window.open(`https://wa.me/${p}?text=${msg}`,'_blank')})}
+function render(){
+let collected=0,late=0,paidCount=0;students.forEach(s=>{let p=paid(s.id,month);collected+=p;if(p>=s.fee)paidCount++;else late+=s.fee-p});
+nStudents.textContent=students.length;nPresent.textContent=attendanceLog.filter(a=>a.date===today&&a.status==='present').length;nPaid.textContent=paidCount;nLate.textContent=students.length-paidCount;document.getElementById('collected').textContent=collected;pending.textContent=late;
+studentsList.innerHTML=students.map(s=>`<div class="row"><div><b>${safe(s.name)}</b><div class="muted">${safe(s.phone||'—')} • ${s.fee} ج</div></div><button class="smallbtn delete" onclick="delStudent(${s.id})">🗑️ حذف</button></div>`).join('')||'<p class="empty">لا يوجد طلاب</p>';
+date.textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+todayList.innerHTML=students.map(s=>{let a=attendanceLog.find(x=>x.studentId===s.id&&x.date===today);return `<div class="row"><b>${safe(s.name)}</b><div><button class="smallbtn present ${a?.status==='present'?'active':''}" onclick="mark(${s.id},'present')">حاضر</button> <button class="smallbtn absent ${a?.status==='absent'?'active':''}" onclick="mark(${s.id},'absent')">غائب</button></div></div>`}).join('')||'<p class="empty">لا يوجد طلاب</p>';
+let dates=[...new Set(attendanceLog.map(a=>a.date))].filter(x=>x!==today).sort().reverse();attArchive.innerHTML=dates.map(d=>`<details><summary>${d}</summary>${students.map(s=>{let a=attendanceLog.find(x=>x.date===d&&x.studentId===s.id);return `<div class="row">${safe(s.name)} <span class="badge ${a?.status==='absent'?'bad':''}">${a?(a.status==='present'?'حاضر':'غائب'):'لم يسجل'}</span></div>`}).join('')}</details>`).join('')||'<p class="empty">لا يوجد سجل سابق</p>';
+hStudent.innerHTML='<option value="">-- اختر الطالب --</option>'+students.map(s=>`<option value="${s.id}">${safe(s.name)}</option>`).join('');
+hList.innerHTML=hifzLog.slice(0,10).map(h=>`<div class="row"><div><b>${safe(h.studentName)}</b><div class="muted">${safe(h.content)}</div></div><span class="badge">${safe(h.date)}</span></div>`).join('')||'<p class="empty">لا توجد تسجيلات</p>';
+let months=[...new Set(payments.map(p=>p.month))].sort().reverse();if(!months.includes(month))months.unshift(month);
+payArchive.innerHTML=months.map(m=>`<details><summary>${m}</summary>${students.map(s=>{let v=paid(s.id,m);return `<div class="row"><b>${safe(s.name)}</b>${v>=s.fee?'<span class="badge">تم الدفع</span>':`<button class="smallbtn" onclick="pay(${s.id},'${m}')">دفع ${s.fee} ج</button>`}</div>`}).join('')}</details>`).join('');
+rStudents.textContent=students.length;rHifz.textContent=hifzLog.length;rPay.textContent=payments.length;
+lateList.innerHTML=students.filter(s=>paid(s.id,month)<s.fee).map(s=>`<div class="row">${safe(s.name)} <span class="badge bad">${s.fee-paid(s.id,month)} ج</span></div>`).join('')||'<p class="empty">لا يوجد متأخرون</p>';
+}
+render();
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>net.textContent='تعذر تفعيل وضع عدم الاتصال'));
+addEventListener('online',()=>net.textContent='متصل بالإنترنت');addEventListener('offline',()=>net.textContent='يعمل دون إنترنت');
+</script></body></html>
